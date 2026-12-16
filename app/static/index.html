@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice AI Review</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/review.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">IR</span> Invoice AI Review</a>
+            <a class="top-link" href="/docs">API docs</a>
+        </div>
+    </header>
+
+    <main>
+        <div id="queue-view" hidden>
+            <div class="page-heading">
+                <div>
+                    <h1>Review queue</h1>
+                    <p>Read, check and approve invoices on this device.</p>
+                </div>
+            </div>
+            <form id="upload-form" class="upload-panel">
+                <div>
+                    <h2>Upload an invoice</h2>
+                    <p id="upload-help">Single-page PDF, up to 5 MiB.</p>
+                </div>
+                <div class="upload-controls">
+                    <input type="file" name="file" accept=".pdf,application/pdf" aria-label="Invoice PDF" aria-describedby="upload-help" required>
+                    <button class="primary" type="submit">Upload PDF</button>
+                </div>
+            </form>
+            <section class="queue-panel" aria-labelledby="queue-title">
+                <h2 id="queue-title">Invoices</h2>
+                <p id="queue-empty" hidden>No invoices yet. Upload a PDF to start.</p>
+                <div class="table-scroll">
+                    <table id="queue-table" hidden>
+                        <thead><tr><th scope="col">Document</th><th scope="col">Invoice no.</th><th scope="col">Status</th><th scope="col">Total</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <button class="quiet" type="button" id="load-more" hidden>Load older invoices</button>
+            </section>
+        </div>
+
+        <div id="detail-view" hidden>
+            <a class="back" href="/">← Review queue</a>
+            <div class="page-heading detail-heading">
+                <div>
+                    <h1 id="document-name">Invoice</h1>
+                    <p id="document-caption"></p>
+                </div>
+                <span class="pill" id="invoice-status"></span>
+            </div>
+            <div id="review-workspace" class="workspace" hidden>
+                <section class="preview-panel panel" aria-labelledby="preview-title">
+                    <div class="panel-heading">
+                        <h2 id="preview-title">Original document</h2>
+                        <a id="original-link" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <div class="preview-surface">
+                        <img id="pdf-preview" alt="Preview of the original invoice. Open the PDF for a text-accessible copy when available.">
+                        <p id="preview-error" hidden>Preview unavailable. Open the original PDF to inspect it.</p>
+                    </div>
+                </section>
+                <section class="editor-panel panel" aria-labelledby="fields-title">
+                    <div class="panel-heading">
+                        <h2 id="fields-title">Invoice fields</h2>
+                    </div>
+                    <div class="editor-content">
+                        <p id="review-hint"></p>
+                        <button class="primary" type="button" id="extract-button" hidden>Extract fields</button>
+                        <form id="review-form" hidden>
+                            <div class="field-grid">
+                                <label class="wide">Vendor<input type="text" name="vendor_name" maxlength="255" data-required></label>
+                                <label>Invoice number<input type="text" name="invoice_number" maxlength="100" data-required></label>
+                                <label>Invoice date<input type="date" name="invoice_date" data-required></label>
+                                <label>Currency<input type="text" name="currency" placeholder="USD" maxlength="3" pattern="[A-Za-z]{3}" data-required></label>
+                                <label>Subtotal<input type="text" inputmode="decimal" name="subtotal" placeholder="Optional"></label>
+                                <label>Tax<input type="text" inputmode="decimal" name="tax_amount" placeholder="Optional"></label>
+                                <label class="total-field">Total<input type="text" inputmode="decimal" name="total_amount" data-required></label>
+                            </div>
+                            <div class="actions">
+                                <button class="quiet" type="submit" name="action" value="save">Save changes</button>
+                                <button class="primary" type="submit" name="action" value="approve">Approve invoice</button>
+                            </div>
+                        </form>
+                        <section id="history" class="history" aria-labelledby="history-title" hidden>
+                            <h3 id="history-title">Extraction history</h3>
+                            <div id="attempts"></div>
+                        </section>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+        <noscript>Enable JavaScript to upload, review and approve an invoice.</noscript>
+    </main>
+</body>
+</html>
+
